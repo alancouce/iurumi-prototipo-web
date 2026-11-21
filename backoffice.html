@@ -155,6 +155,7 @@ table.tbl{width:100%;border-collapse:collapse}
 .track li:last-child::before{display:none}
 .track .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
 .track .dot.ok{background:var(--ok-bg);color:var(--ok)} .track .dot.err{background:var(--err-bg);color:var(--err)} .track .dot.na{background:var(--na-bg);color:var(--na)} .track .dot.warn{background:var(--warn-bg);color:var(--warn)}
+.drawer .ihd~.blk .track .dot.warn{background:#FFF3D6;color:#7A4E00}
 .track b{color:var(--ink);font-weight:500;display:block;padding-top:3px}
 .track .why{margin-top:4px;color:var(--err)}
 .track .why.w{color:var(--warn)}
@@ -197,6 +198,32 @@ dl.kv dd{margin:0;color:var(--ink);min-width:0;overflow-wrap:anywhere}
 .frow .fv{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:500}
 .frow .drop{grid-column:2;font-size:12px;color:var(--muted);margin-top:-6px}
 .frow:hover .ft i{filter:brightness(1.1)}
+/* Integraciones: estado por día */
+.ihd{--d-ok:#2E9A63;--d-warn:#E2A62B;--d-err:#C9342B;--d-na:#E5E5EE}
+.ilist{display:grid}
+.irow .dw{display:block;min-width:0}
+.irow{display:grid;grid-template-columns:minmax(180px,230px) 128px minmax(0,1fr) 72px;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%;font:inherit;color:inherit}
+.irow:last-child{border-bottom:0}
+.irow:hover{background:var(--surface-2)}
+.irow .nm b{display:block;color:var(--ink);font-weight:500}
+.irow .nm span{font-size:12px;color:var(--muted)}
+.irow .up{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+.irow .up small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.days{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;height:28px}
+.days i{border-radius:2px;background:var(--d-ok)}
+.days i.warn{background:var(--d-warn)} .days i.err{background:var(--d-err)}
+.days i:hover{outline:2px solid var(--ink);outline-offset:1px}
+.days.big{height:40px;gap:3px}
+.daxis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+.dleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
+.dleg span{display:inline-flex;align-items:center;gap:6px}
+.dleg i{width:12px;height:12px;border-radius:2px;background:var(--d-ok)}
+.dleg i.warn{background:var(--d-warn)} .dleg i.err{background:var(--d-err)}
+.inotice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #F1D29A;background:#FFF8E8;border-radius:var(--r-md);color:var(--ink)}
+.inotice .ico{color:#8A5A00;flex:none;margin-top:2px}
+.inotice p{margin:2px 0 0;color:var(--text);font-size:13px}
+.inotice a{white-space:nowrap}
+.st.amb{background:#FFF3D6;color:#7A4E00}
 .hint{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 10px;border-radius:var(--r-sm);box-shadow:var(--shadow)}
 .legend-n{font-size:12px;color:var(--muted)}
 
@@ -312,6 +339,11 @@ dl.kv dd{margin:0;color:var(--ink);min-width:0;overflow-wrap:anywhere}
   .frow{grid-template-columns:minmax(0,1fr) 56px}
   .frow .fl{grid-column:1/-1}
   .frow .drop{grid-column:1}
+  .irow{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:14px 16px}
+  .irow .dw{grid-column:1/-1;order:3}
+  .ihd .card-h{flex-wrap:wrap}
+  .irow .up{order:2}
+  .irow .stc{grid-column:1/-1;order:1}
   dl.kv{grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:8px 12px}
   .actions .btn{flex:1 1 100%}
   .modal-f .btn{flex:1 1 100%}
@@ -522,6 +554,7 @@ function vPendientes(){
  const cnt=k=>BANDEJA.filter(b=>k==='todos'||b.tipo===k).length;
  const list=BANDEJA.filter(b=>f==='todos'||b.tipo===f).sort((a,b)=>b.horas-a.horas);
  $('#view').innerHTML=`<div class="page-head"><div class="t"><h1>Pendientes</h1><p>Altas que la validación automática no pudo resolver. Las más antiguas, primero.</p></div></div>
+ ${INTS.filter(x=>iNow(x)!=='ok').map(x=>{const c=x.inc.find(c=>c.d===dm(HOY)&&!c.f);return `<div class="inotice" role="status">${I('alert')}<div><b>${esc(x.n)} ${c.g==='err'?'está caído':'anda con demoras'} desde las ${c.i}.</b><p>Algunos pedidos pueden llegar acá aunque la validación hubiera salido bien. <a href="#actividad-integraciones">Ver el estado de las integraciones</a></p></div></div>`}).join('')}
  <div class="chips" role="group" aria-label="Filtrar por tipo">${[['todos','Todos'],['mat','Matrícula'],['idv','Identidad'],['vin','Vínculo']].map(([k,t])=>`<button class="fchip ${f===k?'on':''}" onclick="S.f.band='${k}';render()">${t}<span class="n num">${cnt(k)}</span></button>`).join('')}</div>
  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pedido</th><th>Persona</th><th>Dónde se trabó</th><th>Desde</th><th class="r"><span class="sr-hide">Acción</span></th></tr></thead><tbody>
  ${list.length?list.map(b=>`<tr class="click" onclick="go('revision-${b.id.toLowerCase()}')"><td data-l="Pedido"><span class="st warn">${TIPO[b.tipo][0]}</span> <span class="sub num">ID: ${b.id}</span></td><td class="main-cell"><div class="person"><div class="tx"><b>${esc(b.persona)}</b><span>${b.rol}</span></div></div></td><td data-l="Motivo">${esc(b.motivo)}</td><td data-l="Desde" class="num">${b.esp}</td><td class="r"><button class="btn sec sm" onclick="event.stopPropagation();go('revision-${b.id.toLowerCase()}')">Revisar</button></td></tr>`).join(''):emptyRow(5,'No hay pendientes de este tipo','Cuando una validación automática no alcance, el pedido aparece acá.')}
@@ -752,17 +785,69 @@ const ACT={
  pac:{k:[['Altas completas','948','<b>+21 %</b> que el mes anterior'],['Identidad validada al primer intento','91 %','El 9 % repitió la selfie o el DNI'],['Menores agregados','137','El 88 % se comprobó con el dorso del DNI']],
   f:[['Empezaron el alta',1240],['Crearon la cuenta',1102],['Validaron identidad',948],['Cargaron la cobertura',801],['Sacaron el primer turno',512],['Pagaron una consulta',430]],
   a:[['Sacar el primer turno',289],['Selfie con prueba de vida',96],['Cargar la cobertura',71],['Código al correo',64],['Foto del dorso del DNI',38]]}};
-function vActividad(){const t=S.f.act||'pro';const d=ACT[t];const max=d.f[0][1];const amax=d.a[0][1];
- $('#view').innerHTML=`<div class="page-head"><div class="t"><h1>Actividad</h1></div>
-  <div class="seg" role="group" aria-label="Período"><button class="on">Últimos 30 días</button><button onclick="toast('En el producto: 7 días, 90 días o un rango')">Otro período</button></div>
-  <button class="icon-btn bordered" aria-label="Descargar reporte" data-tip="Descargar reporte" onclick="reporte('actividad')">${I('download')}</button></div>
- <div class="seg" role="tablist" style="justify-self:start"><button role="tab" class="${t==='pro'?'on':''}" onclick="S.f.act='pro';render()">Profesionales</button><button role="tab" class="${t==='pac'?'on':''}" onclick="S.f.act='pac';render()">Pacientes</button></div>
+function vActividad(r){const t=r==='actividad-integraciones'?'int':(S.f.act==='pac'?'pac':'pro');
+ const tabs=`<div class="seg" role="tablist" style="justify-self:start"><button role="tab" class="${t==='pro'?'on':''}" onclick="S.f.act='pro';go('actividad')">Profesionales</button><button role="tab" class="${t==='pac'?'on':''}" onclick="S.f.act='pac';go('actividad')">Pacientes</button><button role="tab" class="${t==='int'?'on':''}" onclick="go('actividad-integraciones')">Integraciones</button></div>`;
+ const per=`<div class="seg" role="group" aria-label="Período"><button class="on">Últimos 30 días</button><button onclick="toast('En el producto: 7 días, 90 días o un rango')">Otro período</button></div>
+  <button class="icon-btn bordered" aria-label="Descargar reporte" data-tip="Descargar reporte" onclick="reporte('${t==='int'?'integraciones':'actividad'}')">${I('download')}</button></div>`;
+ if(t==='int')return vIntegraciones(`<div class="page-head ph-rec"><div class="t"><h1>Actividad</h1></div>${per}${tabs}`);
+ const d=ACT[t];const max=d.f[0][1];const amax=d.a[0][1];
+ $('#view').innerHTML=`<div class="page-head ph-rec"><div class="t"><h1>Actividad</h1></div>${per}${tabs}
  <div class="kpis">${d.k.map(k=>`<div class="card kpi"><span class="k">${k[0]}</span><span class="v">${k[1]}</span><span class="d">${k[2]}</span></div>`).join('')}</div>
  <div class="cols">
   <section class="card"><div class="card-h"><h2>Embudo del alta</h2><span class="legend-n">Personas en cada paso</span></div><div class="card-b"><div class="funnel">${d.f.map((s,i)=>{const prev=i?d.f[i-1][1]:s[1];const drop=i?Math.round((1-s[1]/prev)*100):0;return `<div class="frow" data-h="${esc(s[0])}: ${s[1].toLocaleString('es-AR')} personas · ${Math.round(s[1]/max*100)} % de las que empezaron${i?' · se perdió el '+drop+' % en este paso':''}"><span class="fl">${s[0]}</span><span class="ft"><i style="width:${(s[1]/max*100).toFixed(1)}%"></i></span><span class="fv">${s[1].toLocaleString('es-AR')}</span>${i&&drop>=20?`<span class="drop">Se pierde el ${drop} % en este paso</span>`:''}</div>`}).join('')}</div></div></section>
   <section class="card"><div class="card-h"><h2>Dónde abandonan</h2><span class="legend-n">Personas que dejaron en ese paso</span></div><div class="card-b"><div class="funnel">${d.a.map(s=>`<div class="frow" data-h="${esc(s[0])}: ${s[1]} personas dejaron acá"><span class="fl">${s[0]}</span><span class="ft"><i style="width:${(s[1]/amax*100).toFixed(1)}%"></i></span><span class="fv">${s[1]}</span></div>`).join('')}</div></div></section>
  </div>`;
  document.querySelectorAll('.frow').forEach(r=>{r.addEventListener('mousemove',e=>tip(e,esc(r.dataset.h)));r.addEventListener('mouseleave',hideTip)})}
+
+/* ---------- Actividad · Integraciones (estado de salud) ---------- */
+const DIAS=[...Array(30)].map((_,i)=>{const d=new Date(2026,10,21);d.setDate(d.getDate()-29+i);return d});
+const dm=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const IST={ok:['ok','Funciona bien','check'],warn:['amb','Con demoras','alert'],err:['err','Caído','x']};
+const INTS=[
+ {id:'didit',n:'Didit',para:'Validación de identidad',frena:'La validación de identidad en las altas de profesionales y pacientes, y la comprobación de vínculos con menores.',resp:'1,8 s',
+  inc:[{d:'03/11',i:'19:10',f:'19:35',min:25,g:'warn',q:'La prueba de vida tardaba más de lo normal',af:'Algunas personas repitieron la selfie.'}]},
+ {id:'refeps',n:'REFEPS (SISA)',para:'Consulta de matrículas',frena:'La validación automática de matrículas. Mientras tanto, las altas pasan a Pendientes para revisión manual.',resp:'4,2 s',
+  inc:[{d:'21/11',i:'09:40',f:'',min:0,g:'warn',q:'Responde con demoras y algunas consultas no vuelven',af:'2 altas de profesionales pasaron a Pendientes con «REFEPS no respondió».'},
+       {d:'08/11',i:'14:05',f:'16:15',min:130,g:'err',q:'No respondió',af:'11 altas de profesionales pasaron a Pendientes.'},
+       {d:'27/10',i:'10:30',f:'10:52',min:22,g:'warn',q:'Respuestas lentas',af:'Sin altas trabadas.'}]},
+ {id:'mp',n:'Mercado Pago',para:'Cobro de consultas y reparto',frena:'Los pagos de las consultas y el reparto entre el profesional y iurumi.',resp:'0,6 s',
+  inc:[{d:'14/11',i:'21:02',f:'21:20',min:18,g:'warn',q:'Demoras en la confirmación de los pagos',af:'Los pagos se acreditaron con hasta 15 min de demora.'}]},
+ {id:'receta',n:'Qbito / Innovamed',para:'Receta electrónica',frena:'La emisión de recetas electrónicas.',resp:'1,1 s',
+  inc:[{d:'30/10',i:'12:15',f:'13:02',min:47,g:'err',q:'No se pudieron emitir recetas',af:'9 recetas se emitieron cuando volvió el servicio.'}]},
+ {id:'resend',n:'Resend',para:'Correos automáticos',frena:'Los correos automáticos: códigos de ingreso y avisos de alta y de cambios de estado.',resp:'0,4 s',
+  inc:[{d:'11/11',i:'08:00',f:'08:40',min:40,g:'warn',q:'Correos demorados',af:'Los códigos de ingreso llegaron con hasta 10 min de demora.'}]},
+ {id:'google',n:'Ingreso con Google',para:'Inicio de sesión',frena:'El ingreso y el alta con cuenta de Google.',resp:'0,3 s',inc:[]},
+];
+const iNow=x=>{const a=x.inc.find(c=>c.d===dm(HOY)&&!c.f);return a?a.g:'ok'};
+const iDay=(x,d)=>{const k=dm(d),l=x.inc.filter(c=>c.d===k);return l.some(c=>c.g==='err')?'err':l.length?'warn':'ok'};
+const iUp=x=>1-x.inc.filter(c=>c.g==='err').reduce((a,c)=>a+c.min,0)/(30*1440);
+const pct2=v=>(v*100).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+const dur=c=>c.f?(c.min>=60?Math.floor(c.min/60)+' h '+(c.min%60?c.min%60+' min':''):c.min+' min'):'En curso';
+function iBadge(g){const v=IST[g];return `<span class="st ${v[0]}">${v[1]}</span>`}
+function iDays(x,big){return `<div class="days ${big?'big':''}" role="img" aria-label="${esc(x.n)}: estado de los últimos 30 días">${DIAS.map(d=>{const g=iDay(x,d),l=x.inc.filter(c=>c.d===dm(d));return `<i class="${g==='ok'?'':g}" data-h="${esc('<b>'+dm(d)+'</b> · '+(g==='ok'?'Sin problemas':l.map(c=>(c.g==='err'?'Caída':'Incidente menor')+': '+c.q+' ('+c.i+(c.f?'–'+c.f:', en curso')+')').join('<br>')))}"></i>`}).join('')}</div>`}
+const INCS=()=>INTS.flatMap(x=>x.inc.map(c=>({...c,x}))).sort((a,b)=>{const k=c=>c.d.split('/').reverse().join('')+c.i;return k(b)<k(a)?-1:1});
+function vIntegraciones(head){
+ const now=INTS.map(iNow),bien=now.filter(g=>g==='ok').length,ii=INCS(),caidas=ii.filter(c=>c.g==='err').length;
+ const prom=INTS.reduce((a,x)=>a+iUp(x),0)/INTS.length;
+ const act=INTS.filter(x=>iNow(x)!=='ok');
+ $('#view').innerHTML=head+`
+ ${act.map(x=>{const c=x.inc.find(c=>c.d===dm(HOY)&&!c.f);return `<div class="inotice" role="status">${I('alert')}<div><b>${esc(x.n)} ${c.g==='err'?'está caído':'anda con demoras'} desde las ${c.i}.</b><p>${esc(c.q)}. ${esc(c.af)}</p></div></div>`}).join('')}
+ <div class="kpis"><div class="card kpi"><span class="k">Funcionan bien ahora</span><span class="v">${bien} de ${INTS.length}</span><span class="d">Último control: hace 1 min</span></div>
+  <div class="card kpi"><span class="k">Incidentes en 30 días</span><span class="v">${ii.length}</span><span class="d">${caidas} caídas y ${ii.length-caidas} incidentes menores</span></div>
+  <div class="card kpi"><span class="k">Disponibilidad promedio</span><span class="v">${pct2(prom)}</span><span class="d">Tiempo sin caídas, últimos 30 días</span></div></div>
+ <section class="card ihd"><div class="card-h"><h2>Estado por integración</h2><div class="dleg" aria-label="Referencias"><span><i></i>Sin problemas</span><span><i class="warn"></i>Incidente menor</span><span><i class="err"></i>Caída</span></div></div>
+  <div class="ilist">${INTS.map(x=>`<button class="irow" onclick="fichaInt('${x.id}')"><span class="nm"><b>${esc(x.n)}</b><span>${esc(x.para)}</span></span><span class="stc">${iBadge(iNow(x))}</span><span class="dw">${iDays(x)}<span class="daxis only-d"><span>${dm(DIAS[0])}</span><span>Hoy</span></span></span><span class="up">${pct2(iUp(x))}<small>disponible</small></span></button>`).join('')}</div></section>
+ <section class="card"><div class="card-h"><h2>Incidentes</h2><span class="legend-n">Últimos 30 días, del más reciente al más antiguo</span></div>
+  <div class="tbl-wrap" style="border:0;border-radius:0"><table class="tbl"><thead><tr><th>Integración</th><th>Cuándo</th><th>Duración</th><th>Gravedad</th><th>Qué pasó</th><th>Qué se afectó</th></tr></thead><tbody>
+  ${ii.map(c=>`<tr><td class="main-cell"><b style="font-weight:500;color:var(--ink)">${esc(c.x.n)}</b></td><td data-l="Cuándo" class="num">${c.d} · ${c.i}${c.f?'–'+c.f:''}</td><td data-l="Duración" class="num">${dur(c)}</td><td data-l="Gravedad">${c.g==='err'?iBadge('err').replace('Caído','Caída'):`<span class="st amb">Menor</span>`}</td><td data-l="Qué pasó">${esc(c.q)}</td><td data-l="Qué se afectó">${esc(c.af)}</td></tr>`).join('')}
+  </tbody></table></div></section>`;
+ document.querySelectorAll('.days i').forEach(r=>{r.addEventListener('mousemove',e=>tip(e,r.dataset.h));r.addEventListener('mouseleave',hideTip)})}
+function fichaInt(id){const x=INTS.find(i=>i.id===id),g=iNow(x);
+ drawer(`<div style="flex:1;min-width:0"><h2>${esc(x.n)}</h2><span style="color:var(--muted);font-size:13px">${esc(x.para)}</span></div>`,
+ `<div class="blk">${iBadge(g)}<dl class="kv"><dt>Qué se frena si falla</dt><dd>${esc(x.frena)}</dd><dt>Disponibilidad</dt><dd class="num">${pct2(iUp(x))} en 30 días</dd><dt>Respuesta típica</dt><dd class="num">${x.resp}</dd><dt>Último control</dt><dd>Hace 1 min · cada 1 min</dd></dl></div>
+ <div class="blk ihd"><h3>Últimos 30 días</h3>${iDays(x,1)}<div class="daxis"><span>${dm(DIAS[0])}</span><span>Hoy</span></div><div class="dleg"><span><i></i>Sin problemas</span><span><i class="warn"></i>Incidente menor</span><span><i class="err"></i>Caída</span></div></div>
+ <div class="blk"><h3>Incidentes</h3>${x.inc.length?`<ol class="track">${x.inc.map(c=>`<li><span class="dot ${c.g}">${I(c.g==='err'?'x':'alert','sm')}</span><div><b>${c.g==='err'?'Caída':'Incidente menor'} · ${c.d}, ${c.i}${c.f?'–'+c.f:''} · ${dur(c)}</b><span style="color:var(--text)">${esc(c.q)}.</span> <span style="color:var(--muted)">${esc(c.af)}</span></div></li>`).join('')}</ol>`:'<p style="color:var(--muted);margin:0">Sin incidentes en los últimos 30 días.</p>'}</div>`);
+ document.querySelectorAll('.drawer .days i').forEach(r=>{r.addEventListener('mousemove',e=>tip(e,r.dataset.h));r.addEventListener('mouseleave',hideTip)})}
 
 /* ---------- Aviso flotante de los gráficos ---------- */
 function tip(e,html){let h=$('.hint');if(!h){h=document.createElement('div');h.className='hint';document.body.appendChild(h)}h.innerHTML=html;const x=e.clientX,y=e.clientY;h.style.left=Math.max(8,Math.min(x+14,innerWidth-h.offsetWidth-8))+'px';h.style.top=Math.max(8,Math.min(y+14,innerHeight-h.offsetHeight-8))+'px'}
@@ -829,6 +914,9 @@ const EXP={
  actividad:()=>{const t=S.f.act||'pro',d=ACT[t],mx=d.f[0][1],q=t==='pro'?'profesionales':'pacientes';return {sec:'Actividad',nom:'actividad-'+q,hoja:'Embudo',titulo:'Embudo del alta de '+q+' · últimos 30 días',filtros:'',
   cols:[['Paso',32],['Personas',12,'n'],['De las que empezaron',22,'%'],['Se perdió en el paso',22,'%']],
   rows:d.f.map((s,i)=>[s[0],s[1],s[1]/mx,i?1-s[1]/d.f[i-1][1]:0])}},
+ integraciones:()=>({sec:'Actividad · Integraciones',nom:'integraciones-incidentes',hoja:'Incidentes',titulo:'Incidentes de las integraciones · últimos 30 días',filtros:'',
+  cols:[['Integración',22],['Para qué se usa',28],['Fecha',10],['Inicio',9],['Fin',9],['Duración (min)',15,'n'],['Gravedad',16],['Qué pasó',44],['Qué se afectó',60]],
+  rows:INCS().map(c=>[c.x.n,c.x.para,c.d+'/2026',c.i,c.f||'En curso',c.f?c.min:'',c.g==='err'?'Caída':'Incidente menor',c.q,c.af])}),
  registro:()=>{const q=norm(S.q.reg||'');return {sec:'Registro de cambios',nom:'registro-de-cambios',hoja:'Registro',titulo:'Registro de cambios del backoffice',filtros:q?'Búsqueda: '+S.q.reg:'',
   cols:[['Fecha',18],['Quién',20],['Qué hizo',28],['Sobre',36],['Motivo',60]],
   rows:AUD.filter(a=>!q||norm(a.q+a.a+a.sobre+a.m).includes(q)).map(a=>[a.f,a.q,a.a,a.sobre,a.m])}},
